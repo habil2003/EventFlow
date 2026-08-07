@@ -180,6 +180,10 @@ export default function TicketDetailPage() {
   const isPaid = ticket.paymentStatus === "COMPLETED" || ticket.paymentStatus === "HELD_IN_ESCROW";
   const isPaymentPending = ticket.paymentStatus === "PENDING";
   const isPaymentFailed = ticket.paymentStatus === "FAILED";
+  const isRefunded = ticket.paymentStatus === "REFUNDED";
+  // ✅ Only a valid, upcoming, paid, un-checked-in ticket is entitled to a
+  // scannable entry QR. Refunded/cancelled/failed tickets must NOT show one.
+  const canScanIn = isUpcoming && isPaid && !isCheckedIn;
 
   // ✅ Helper to get payment status display
   const getPaymentStatusDisplay = () => {
@@ -411,36 +415,57 @@ export default function TicketDetailPage() {
 
             {/* QR Code Section */}
             <div className="border-t border-gray-200 dark:border-gray-700 pt-6">
-              <div className="text-center mb-4">
-                <div className="inline-flex items-center gap-2 px-3 py-1 bg-indigo-50 dark:bg-indigo-900/30 rounded-full">
-                  <SparklesIcon className="h-3.5 w-3.5 text-indigo-500" />
-                  <span className="text-xs text-indigo-600 dark:text-indigo-400 font-medium">
-                    Scan for Entry
-                  </span>
-                </div>
-              </div>
-              <div className="flex justify-center">
-                {qrCodeUrl ? (
-                  <div className="p-3 bg-white rounded-2xl shadow-md relative">
-                    <img src={qrCodeUrl} alt="QR Code" className="w-48 h-48" />
-                    {qrError && (
-                      <div className="absolute inset-0 flex items-center justify-center bg-black/50 rounded-2xl">
-                        <span className="text-white text-xs text-center p-2">{qrError}</span>
-                      </div>
-                    )}
-                    <div className="absolute -bottom-1 -right-1 bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 text-[8px] px-1.5 py-0.5 rounded-full">
-                      v2
+              {canScanIn ? (
+                <>
+                  <div className="text-center mb-4">
+                    <div className="inline-flex items-center gap-2 px-3 py-1 bg-indigo-50 dark:bg-indigo-900/30 rounded-full">
+                      <SparklesIcon className="h-3.5 w-3.5 text-indigo-500" />
+                      <span className="text-xs text-indigo-600 dark:text-indigo-400 font-medium">
+                        Scan for Entry
+                      </span>
                     </div>
                   </div>
-                ) : (
-                  <div className="w-48 h-48 bg-gray-100 dark:bg-gray-700 rounded-2xl flex items-center justify-center">
-                    <span className="text-gray-400 text-sm">QR Code</span>
+                  <div className="flex justify-center">
+                    {qrCodeUrl ? (
+                      <div className="p-3 bg-white rounded-2xl shadow-md relative">
+                        <img src={qrCodeUrl} alt="QR Code" className="w-48 h-48" />
+                        {qrError && (
+                          <div className="absolute inset-0 flex items-center justify-center bg-black/50 rounded-2xl">
+                            <span className="text-white text-xs text-center p-2">{qrError}</span>
+                          </div>
+                        )}
+                        <div className="absolute -bottom-1 -right-1 bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 text-[8px] px-1.5 py-0.5 rounded-full">
+                          v2
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="w-48 h-48 bg-gray-100 dark:bg-gray-700 rounded-2xl flex items-center justify-center">
+                        <span className="text-gray-400 text-sm">QR Code</span>
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
-              <p className="text-center text-xs text-gray-400 mt-4">
-                Please present this QR code at the venue entrance for check-in
-              </p>
+                  <p className="text-center text-xs text-gray-400 mt-4">
+                    Please present this QR code at the venue entrance for check-in
+                  </p>
+                </>
+              ) : (
+                <div className="text-center py-6">
+                  <XCircleIcon className="h-8 w-8 mx-auto text-gray-300 dark:text-gray-600" />
+                  <p className="mt-2 text-sm font-medium text-gray-500 dark:text-gray-400">
+                    {isCheckedIn
+                      ? "You have been checked in for this event."
+                      : isRefunded
+                        ? "This ticket has been refunded and is no longer valid for entry."
+                        : isPaymentFailed
+                          ? "This ticket's payment failed and cannot be used for entry."
+                          : isPaymentPending
+                            ? "Payment is pending. The QR code will activate once payment is confirmed."
+                            : !isUpcoming
+                              ? "This event has passed. The QR code is no longer active."
+                              : "This ticket is not currently valid for entry."}
+                  </p>
+                </div>
+              )}
               {process.env.NODE_ENV === 'development' && ticket && (
                 <details className="mt-2 text-xs text-gray-400">
                   <summary className="cursor-pointer">Debug Info</summary>

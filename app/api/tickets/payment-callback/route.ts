@@ -173,6 +173,16 @@ export async function GET(request: NextRequest) {
           where: { id: reservation.id },
         });
 
+        // ✅ Link the payment transaction to the first created ticket so the
+        // cancel/refund flow can resolve the completed transaction (via
+        // TicketBooking.paymentTransactions) and create a proper Refund record.
+        if (tickets.length > 0) {
+          await prisma.paymentTransaction.update({
+            where: { id: paymentTransaction.id },
+            data: { ticketBookingId: tickets[0].id },
+          });
+        }
+
         return tickets;
       });
 

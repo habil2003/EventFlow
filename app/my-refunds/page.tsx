@@ -627,12 +627,18 @@ export default function MyRefundsPage() {
                   >
                     Close
                   </button>
-                  <Link
-                    href={`/my-bookings?tab=past`}
-                    className="flex-1 py-2.5 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 transition-colors text-sm font-medium text-center"
-                  >
-                    View Booking
-                  </Link>
+                  {selectedRefund.bookingId && (
+                    <Link
+                      href={
+                        selectedRefund.type === "TICKET"
+                          ? `/tickets/${selectedRefund.bookingId}`
+                          : `/bookings/${selectedRefund.bookingId}`
+                      }
+                      className="flex-1 py-2.5 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 transition-colors text-sm font-medium text-center"
+                    >
+                      {selectedRefund.type === "TICKET" ? "View Ticket" : "View Booking"}
+                    </Link>
+                  )}
                 </div>
               </div>
             </motion.div>

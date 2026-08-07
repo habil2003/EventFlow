@@ -60,6 +60,25 @@ export async function POST(request: Request) {
       });
     }
 
+    // ✅ SECURITY: Only confirmed/escrow tickets may be checked in.
+    // A refunded, failed, or pending ticket must never grant entry — even
+    // via manual (email) check-in.
+    if (ticket.paymentStatus !== "COMPLETED" && ticket.paymentStatus !== "HELD_IN_ESCROW") {
+      const message =
+        ticket.paymentStatus === "REFUNDED"
+          ? "Cannot check in: ticket has been refunded"
+          : ticket.paymentStatus === "FAILED"
+            ? "Cannot check in: payment failed"
+            : ticket.paymentStatus === "PENDING"
+              ? "Cannot check in: payment is pending"
+              : `Cannot check in: invalid payment status (${ticket.paymentStatus})`;
+      return NextResponse.json({
+        success: false,
+        message,
+        paymentStatus: ticket.paymentStatus,
+      });
+    }
+
     if (ticket.checkedIn) {
       return NextResponse.json({
         success: false,

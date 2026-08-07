@@ -26,15 +26,16 @@ provides:
 
 ## 2. Test Pyramid & Testing Types
 
-```
-            /  E2E  /         Playwright  (critical happy + top flows)
-          | SEO / PERF |      next build, Lighthouse, Load (k6 optional)
-       |  SECURITY  |        automated: injection, authz, payment tampering
-     |    INTEGRATION     |  API routes + DB (supertest, seeded Prisma)
-   |         UNIT / COMPONENT    |      Vitest + React Testing Library
-========================================
+A layered approach; the further down the table, the more tests and the faster
+they run:
 
-```
+| Layer | Tooling | Focus / What it exercises |
+|-------|---------|---------------------------|
+| **Unit / Component** | Vitest + React Testing Library | Pure logic, helpers, calculators (Khalti, refund math, role whitelist); UI contracts for escrow / payout detail / refunds / payment status |
+| **API / Integration** | Vitest + supertest + seeded Prisma | Every `app/api/**/route.ts` handler; isolated Postgres `DATABASE_URL_TEST`; gateway + mailer stubbed |
+| **Security** | Vitest (`tests/security`, planned) + manual OWASP pass | Injection, privilege escalation, IDOR, tampered status, client-side amount, stale roles (§4.6) |
+| **E2E** | Playwright | Critical happy paths + top user journeys (register → buy → escrow → payout) |
+| **Performance / Smoke** | `next build`, Lighthouse, load (k6 optional) | Compiles + boots; key GET routes return 200 under load |
 
 ### 2.1 Unit Testing (Vitest / Jest)
 - Pure logic, helpers, controllers, calculators.
@@ -312,12 +313,12 @@ C=component); **P** = priority (H/M/L); **Type** = POS/NEG/EDGE/BND.
 | PAY-012 | A | M | POS | `payment/initiate` needs authenticate session | 401 unauthenticated |
 
 ### 5.3 Payment verification / status accounting (`TXN`)
-| ID | L | P | Type | Steps | Expected |
-|----|----|-----|------|-------|----------|
-| TXN-001 | A | H | POS | Verify marks tx `COMPLETED` once | status persists |
-| TXN-002 | A | H | EDGE Duplicate webhook processed once | idempotent |
-| TXN-003 | A | M | POS amount reconciliation equal | complete |
-| TXN-004 | A | H | NEG amount mismatch | rejected, stays PENDING/failed |
+| ID | L | P | Type | Test / Steps | Expected |
+|----|---|----|------|--------------|----------|
+| TXN-001 | A | H | POS | Callback verifies and marks the transaction `COMPLETED` | status persists as COMPLETED |
+| TXN-002 | A | H | EDGE | Duplicate webhook / callback delivered twice | second call ignored — idempotent, no duplicate tickets/rows |
+| TXN-003 | A | M | POS | Amount returned by gateway equals recorded amount | reconciliation passes, completes |
+| TXN-004 | A | H | NEG | Gateway amount does not match recorded amount | rejected; transaction stays PENDING/FAILED |
 
 ### 5.4 Escrow & Payout (`ESC` / `PAYOUT`)
 | ID | L | P | Type | Steps | Expected |
@@ -432,12 +433,12 @@ C=component); **P** = priority (H/M/L); **Type** = POS/NEG/EDGE/BND.
 
 | Requirement | Unit | API | Security | E2E |
 |-------------|------|-----|----------|-----|
-| Auth/Credentials + role enforcement | AUTH-009 | AUTH-001→015 | AUTH-007, SEC-1, SEC-4 | E2E-006 |
-| Khalti payment verification | PAY-001→004 | PAY-005→012, TXN | PAY-006 | E2E-001 |
-| Escrow/release payout | ESC- | PAYOUT-01/03 | ESC-003, SEC-003 | E2E-002/003 |
-| Refund & cancellation policy | REFUND-01/02 | REFUND-01→13 | REFUND-05/11/12 | E2E-05 |
-| Tickets + check-in | – | TIX-001.. | EVT-004, SEC-005 | E2E-05 |
-| Admin RBAC | – | ADM-001.. | ADM-003 | – |
+| Auth/Credentials + role enforcement | AUTH-009 | AUTH-001..015 | AUTH-007, SEC-1, SEC-4 | E2E-006 |
+| Khalti payment verification | PAY-001..004 | PAY-005..012, TXN | PAY-006, SEC-2 | E2E-001 |
+| Escrow / release payout | – | ESC-001..012, PAYOUT-01..03 | ESC-003, SEC-3 | E2E-002 / E2E-003 |
+| Refund & cancellation policy | REFUND-001..003 | REFUND-004..013 | REFUND-005/011/012, SEC-6 | E2E-004 / E2E-005 |
+| Tickets + check-in | – | TIX-001..005 | EVT-004, SEC-5 | E2E-005 |
+| Admin RBAC | – | ADM-001..004 | ADM-003, SEC-4 | – |
 
 ---
 
