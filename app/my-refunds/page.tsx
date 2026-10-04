@@ -223,7 +223,9 @@ export default function MyRefundsPage() {
     processed: refunds.filter((r) => r.refundStatus === "PROCESSED").length,
     pending: refunds.filter((r) => r.refundStatus === "PENDING_ADMIN").length,
     failed: refunds.filter((r) => r.refundStatus === "FAILED").length,
-    totalAmount: refunds.reduce((sum, r) => sum + r.refundAmount, 0),
+    totalAmount: refunds
+      .filter((r) => r.refundStatus === "PROCESSED")
+      .reduce((sum, r) => sum + r.refundAmount, 0),
   };
 
   const filteredRefunds = refunds.filter((refund) => {

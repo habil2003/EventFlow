@@ -890,7 +890,7 @@ export default function AdminRefundsPage() {
 
                                         {/* Modal Footer */}
                                         <div className="bg-gray-50 dark:bg-gray-700/50 px-6 py-4 flex flex-wrap justify-end gap-3">
-                                            {selectedRefund.refundStatus === 'PENDING_ADMIN' && (
+                                            {(selectedRefund.refundStatus === 'PENDING_ADMIN' || selectedRefund.refundStatus === 'FAILED') && (
                                                 <>
                                                     <button
                                                         type="button"
@@ -915,15 +915,17 @@ export default function AdminRefundsPage() {
                                                         Mark as Processed (Manual)
                                                     </button>
                                                     
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => updateRefundStatus(selectedRefund.id, 'FAILED', false)}
-                                                        disabled={updating}
-                                                        className="inline-flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 text-sm font-medium disabled:opacity-50 transition-colors"
-                                                    >
-                                                        <XCircleIcon className="h-4 w-4" />
-                                                        Mark as Failed
-                                                    </button>
+                                                    {selectedRefund.refundStatus === 'PENDING_ADMIN' && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => updateRefundStatus(selectedRefund.id, 'FAILED', false)}
+                                                            disabled={updating}
+                                                            className="inline-flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 text-sm font-medium disabled:opacity-50 transition-colors"
+                                                        >
+                                                            <XCircleIcon className="h-4 w-4" />
+                                                            Mark as Failed
+                                                        </button>
+                                                    )}
                                                 </>
                                             )}
                                             <button

@@ -136,8 +136,17 @@ export async function GET(request: NextRequest) {
           where: { id: paymentTransaction.id },
           data: {
             status: 'COMPLETED',
-            gatewayTransactionId: pidx,
-            gatewayResponse: { pidx, status, purchaseOrderId },
+            // ✅ Use the real Khalti transaction `idx` (from the lookup) as the
+            // gatewayTransactionId — NOT the pidx. Khalti's refund endpoint
+            // `/api/merchant-transaction/{idx}/refund/` requires the idx; the
+            // pidx (initiation id) is not refundable and returns 404.
+            gatewayTransactionId: verification?.transactionId || pidx,
+            gatewayResponse: {
+              pidx,
+              status,
+              purchaseOrderId,
+              transactionId: verification?.transactionId || null,
+            },
           },
         });
 

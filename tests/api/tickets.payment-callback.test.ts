@@ -122,4 +122,58 @@ beforeEach(() => {
     expect(redirectLocation(res)).toContain("/payment/failed");
     expect(prisma.ticketBooking.create).not.toHaveBeenCalled();
   });
+
+  it("stores the Khalti lookup transaction_id as gatewayTransactionId, not the pidx", async () => {
+    // Regression: Khalti's refund endpoint /api/merchant-transaction/{idx}/refund/
+    // requires the lookup `transaction_id`. Storing the pidx there made every
+    // ticket refund 404 and left Refund records stuck.
+    prisma.paymentTransaction.findFirst.mockResolvedValue(baseTx);
+    vi.mocked(verifyKhaltiPayment).mockResolvedValue({
+      success: true,
+      status: "Completed",
+      amount: 60,
+      transactionId: "KHALTI_IDX_123",
+    });
+    prisma.ticketReservation.findUnique.mockResolvedValue({
+      id: "res1",
+      userId: "u1",
+      eventId: "e1",
+      tierId: "t1",
+      quantity: 1,
+      tier: { price: 60 },
+    });
+    prisma.ticketBooking.count.mockResolvedValue(0);
+    prisma.ticketBooking.findFirst.mockResolvedValue(null);
+    prisma.ticketBooking.create.mockImplementation(({ data }: any) => ({ id: `t_${data.ticketNumber}` }));
+
+    const res = await GET(buildRequest({ pidx: "pidx-abc", status: "Completed", purchase_order_id: "p1" }));
+
+    expect(redirectLocation(res)).toContain("/my-tickets?payment=success");
+    const firstUpdate = prisma.paymentTransaction.update.mock.calls[0][0];
+    expect(firstUpdate.data.status).toBe("COMPLETED");
+    expect(firstUpdate.data.gatewayTransactionId).toBe("KHALTI_IDX_123");
+    expect(firstUpdate.data.gatewayResponse.transactionId).toBe("KHALTI_IDX_123");
+  });
+
+  it("falls back to the pidx when the lookup returns no transaction_id", async () => {
+    prisma.paymentTransaction.findFirst.mockResolvedValue(baseTx);
+    vi.mocked(verifyKhaltiPayment).mockResolvedValue({ success: true, status: "Completed", amount: 60 });
+    prisma.ticketReservation.findUnique.mockResolvedValue({
+      id: "res1",
+      userId: "u1",
+      eventId: "e1",
+      tierId: "t1",
+      quantity: 1,
+      tier: { price: 60 },
+    });
+    prisma.ticketBooking.count.mockResolvedValue(0);
+    prisma.ticketBooking.findFirst.mockResolvedValue(null);
+    prisma.ticketBooking.create.mockImplementation(({ data }: any) => ({ id: `t_${data.ticketNumber}` }));
+
+    await GET(buildRequest({ pidx: "pidx-abc", status: "Completed", purchase_order_id: "p1" }));
+
+    const firstUpdate = prisma.paymentTransaction.update.mock.calls[0][0];
+    expect(firstUpdate.data.gatewayTransactionId).toBe("pidx-abc");
+    expect(firstUpdate.data.gatewayResponse.transactionId).toBeNull();
+  });
 });
