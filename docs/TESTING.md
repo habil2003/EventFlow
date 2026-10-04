@@ -463,6 +463,9 @@ Non-blocking:
 - Browser E2E covers the auth smoke only; the money flows (E2E-001..005) are
   covered by the real-DB scenario (§3.1.3) rather than the browser.
 - Manual UAT test cases need stakeholder sign-off (added to a backlog).
+  → **DONE (2026-08-07):** a full live feature pass was executed and recorded in
+  `docs/MANUAL-TEST-REPORT.md` (85/85 feature-matrix cases + 42/42 money
+  lifecycle + 2/2 browser UI journeys, all PASS; DB returned to baseline).
 - Performance load profile not yet defined.
 
 ---
