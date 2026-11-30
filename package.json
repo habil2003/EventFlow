@@ -28,7 +28,6 @@
     "html5-qrcode": "^2.3.8",
     "jsonwebtoken": "^9.0.3",
     "lucide-react": "^1.16.0",
-    "neppayments": "^2.0.6",
     "next": "16.2.6",
     "next-auth": "^4.24.14",
     "ngrok": "5.0.0-beta.2",

@@ -52,3 +52,6 @@ certificates
 # Uploaded proof images
 .pnpm-store/
 *.zip
+
+# files
+docs/CSC476_Internship_Report_Content.html

@@ -1,20 +1,4 @@
 // lib/payment/index.ts
-import { NepPayments } from 'neppayments';
-
-// Initialize the payment gateway client
-export const payments = new NepPayments({
-  khalti: {
-    secretKey: process.env.KHALTI_SECRET_KEY!,
-    environment: (process.env.KHALTI_ENVIRONMENT as 'sandbox' | 'production') || 'sandbox'
-  },
-  esewa: {
-    productCode: process.env.ESEWA_PRODUCT_CODE!,
-    secretKey: process.env.ESEWA_SECRET_KEY!,
-    environment: (process.env.KHALTI_ENVIRONMENT as 'sandbox' | 'production') || 'sandbox',
-    successUrl: `${process.env.NEXT_PUBLIC_APP_URL}/api/payment/verify?gateway=esewa`,
-    failureUrl: `${process.env.NEXT_PUBLIC_APP_URL}/api/payment/failure`
-  }
-});
 
 // Amount conversion helpers
 export const toPaisa = (rupees: number): number => rupees * 100;
