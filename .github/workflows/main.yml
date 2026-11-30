@@ -26,6 +26,9 @@ jobs:
       - name: Install Dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Cler TypeScript cache
+        run: rm -f tsconfig.tsbuildinfo
+
       - name: Build Next JS App
         run: pnpm run build
         env:
