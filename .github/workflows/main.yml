@@ -28,6 +28,8 @@ jobs:
 
       - name: Build Next JS App
         run: pnpm run build
+        env:
+          DATABASE_URL: "postgresql://dummy:dummy@localhost:5432/dummy"
 
       - name: Upload Build on Artifacts
         uses: actions/upload-artifact@v4
