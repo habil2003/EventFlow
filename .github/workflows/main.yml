@@ -7,6 +7,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://dummy:dummy@localhost:5432/dummy
 
     steps:
       - name: Checkout Repository
@@ -26,13 +28,14 @@ jobs:
       - name: Install Dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Cler TypeScript cache
+      - name: Generate Prisma Client
+        run: pnpm prisma generate
+
+      - name: Clear TypeScript cache
         run: rm -f tsconfig.tsbuildinfo
 
       - name: Build Next JS App
         run: pnpm run build
-        env:
-          DATABASE_URL: "postgresql://dummy:dummy@localhost:5432/dummy"
 
       - name: Upload Build on Artifacts
         uses: actions/upload-artifact@v4

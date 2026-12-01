@@ -1,4 +1,4 @@
-// seed-demo.cjs
+// seed-demo.mjs
 // Populate the dev database with realistic demo content:
 //   - 8 vendors (varied service types) with packages + add-ons
 //   - 2 organizers with 3 ticketed events each
@@ -6,18 +6,17 @@
 // Every account's password is `habil1234` and all are email-verified + APPROVED,
 // so they can sign in immediately. Idempotent (upserts by email).
 //
-// Usage: node seed-demo.cjs   (must run from the repo root; reads .env)
+// Usage: node seed-demo.mjs   (must run from the repo root; reads .env)
 
-const { readFileSync } = require("node:fs");
-const { join } = require("node:path");
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { PrismaClient } from "@prisma/client";
+import bcrypt from "bcryptjs";
 
-for (const line of readFileSync(join(__dirname, ".env"), "utf8").split("\n")) {
+for (const line of readFileSync(fileURLToPath(new URL(".env", import.meta.url)), "utf8").split("\n")) {
   const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
   if (m && !(m[1] in process.env)) process.env[m[1]] = m[2].replace(/^["']|["']$/g, "");
 }
-
-const { PrismaClient } = require("@prisma/client");
-const bcrypt = require("bcryptjs");
 
 const prisma = new PrismaClient();
 const PASSWORD = "habil1234";
